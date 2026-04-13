@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RobotStatus {
+  idle
+  moving
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Robot {
+  id        Int             @id @default(autoincrement())
+  name      String
+  status    RobotStatus     @default(idle)
+  lat       Float
+  lon       Float
+  updatedAt DateTime        @updatedAt
+  positions RobotPosition[]
+}
+
+model RobotPosition {
+  id        Int      @id @default(autoincrement())
+  robotId   Int
+  lat       Float
+  lon       Float
+  createdAt DateTime @default(now())
+  robot     Robot    @relation(fields: [robotId], references: [id])
+}
